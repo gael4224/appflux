@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagos - Fluxo</title>
+    <style>
+        /* --- Estilos globales y navbar igual que Landing/Demo --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #222;
+        }
+        .navbar {
+            width: 100%;
+            background: #fff;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.07);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            text-decoration: none;
+        }
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+        }
+        .logo-icon img {
+            width: 45px;
+            height: 45px;
+            object-fit: contain;
+        }
+        .logo-text {
+            font-size: 1.7rem;
+            font-weight: 900;
+            color: #ff6b35;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+        .nav-links a {
+            color: #222;
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover {
+            color: #ff6b35;
+        }
+        .nav-cta {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.15);
+            margin-left: 1rem;
+        }
+        .menu-toggle {
+            display: none;
+        }
+
+        /* --- Pagos Section Mejorada --- */
+        .pagos-main {
+            display: flex;
+            max-width: 1100px;
+            margin: 120px auto 0 auto;
+            gap: 2rem;
+        }
+        .pagos-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: flex-start;
+            margin-top: 10px;
+        }
+        .pagos-btn {
+            width: 56px;
+            height: 56px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ff6b35 60%, #f7931e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #fff;
+            cursor: pointer;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(255,107,53,0.12);
+            transition: background 0.2s, transform 0.2s;
+        }
+        .pagos-btn:last-child {
+            margin-bottom: 0;
+        }
+        .pagos-btn:hover {
+            background: linear-gradient(135deg, #f7931e 60%, #ff6b35 100%);
+            transform: scale(1.07);
+        }
+        .pagos-btn img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+        .pagos-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .pagos-row {
+            display: flex;
+            gap: 24px;
+        }
+        .wallets-box, .saldo-box, .network-box, .historial-box {
+            background: #fff;
+            border-radius: 18px;
+            padding: 1.5rem 2rem;
+            font-size: 1.15rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: none;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .wallets-box {
+            max-width: 320px;
+            min-width: 220px;
+        }
+        .wallets-title {
+            font-weight: 700;
+            color: #ff6b35;
+            margin-bottom: 8px;
+        }
+        .wallet-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .wallet-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f3f3;
+        }
+        .wallet-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #ffe2d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+        .wallet-name {
+            font-weight: 500;
+        }
+        .saldo-box {
+            flex: 2;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        .saldo-title {
+            font-weight: 700;
+            color: #ff6b35;
+            margin-bottom: 8px;
+        }
+        .saldo-amount {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #222;
+            margin-bottom: 6px;
+        }
+        .saldo-currency {
+            font-size: 1rem;
+            color: #888;
+        }
+        .saldo-actions {
+            margin-top: 18px;
+            display: flex;
+            gap: 16px;
+        }
+        .saldo-action-btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 0.7rem 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 2px 8px rgba(255,107,53,0.10);
+        }
+        .saldo-action-btn:hover {
+            background: linear-gradient(45deg, #f7931e, #ff6b35);
+            transform: scale(1.05);
+        }
+        .network-box {
+            max-width: 350px;
+            margin-bottom: 16px;
+        }
+        .network-title {
+            font-weight: 700;
+            color: #ff6b35;
+            margin-bottom: 8px;
+        }
+        .network-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .network-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4caf50;
+            display: inline-block;
+        }
+        .historial-box {
+            margin-top: 0;
+        }
+        .historial-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #ff6b35;
+        }
+        .historial-list {
+            font-size: 1rem;
+            color: #444;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .historial-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f3f3;
+        }
+        .historial-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: #ffe2d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        .historial-details {
+            flex: 1;
+        }
+        .historial-amount {
+            font-weight: 700;
+            color: #ff6b35;
+        }
+        /* Responsive */
+        @media (max-width: 900px) {
+            .pagos-main {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            .pagos-sidebar {
+                flex-direction: row;
+                gap: 16px;
+                margin-bottom: 1.5rem;
+            }
+            .pagos-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+        @media (max-width: 600px) {
+            .pagos-main {
+                max-width: 98vw;
+                margin: 100px auto 0 auto;
+            }
+            .wallets-box, .saldo-box, .network-box, .historial-box {
+                width: 100%;
+                padding: 1rem;
+            }
+            .saldo-amount {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header/Navbar igual que Landing -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="Landing.html" class="logo-nav">
+                <div class="logo-icon"><img src="imagenes/IconLogoRe.jpeg" alt="Logo"></div>
+                <span class="logo-text">Fluxo</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="Landing.html#inicio">Inicio</a></li>
+                <li><a href="Pagos.html">Pagos</a></li>
+                <li><a href="#" onclick="event.preventDefault(); window.FluxoAPI.logout(); window.location.href='Landing.html';">Salir</a></li>
+                <a href="Landing.html" class="nav-cta">Comienza Aquí</a>
+            </ul>
+            <button class="menu-toggle" id="menuToggle">☰</button>
+        </div>
+    </nav>
+
+    <!-- Sección de Pagos Mejorada -->
+    <main>
+        <div class="pagos-main">
+            <div class="pagos-sidebar">
+                <button class="pagos-btn" title="Comprar"><img src="imagenes/cart.png" alt="Comprar"></button>
+                <button class="pagos-btn" title="Enviar"><img src="imagenes/direct.png" alt="Enviar"></button>
+                <button class="pagos-btn" title="Recibir"><img src="imagenes/received.png" alt="Recibir"></button>
+                <button class="pagos-btn" title="Más opciones">⋯</button>
+            </div>
+            <div class="pagos-content">
+                <div class="pagos-row">
+                    <div class="wallets-box">
+                        <div class="wallets-title">Wallets</div>
+                        <div class="wallet-list" id="wallet-list">
+                            <div class="wallet-item">
+                                <div class="wallet-icon">🔐</div>
+                                <div>
+                                    <div class="wallet-name" id="wallet-name">Privy Wallet</div>
+                                    <div class="wallet-address" id="wallet-address" style="font-size:0.9rem;color:#888;">Conectando...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="saldo-box">
+                        <div class="saldo-title">Saldo de la cuenta</div>
+                        <div class="saldo-amount" id="saldo-amount">$0.00</div>
+                        <div class="saldo-currency">HBAR (Hedera)</div>
+                        <div class="saldo-actions">
+                            <button class="saldo-action-btn" onclick="syncHedera()">Sincronizar</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="network-box">
+                    <div class="network-title">Red utilizada</div>
+                    <div class="network-status">
+                        <span class="network-dot" id="network-dot"></span>
+                        <span id="network-status">Mesh Network</span>
+                    </div>
+                </div>
+                <div class="historial-box">
+                    <div class="historial-title">Historial de transacciones</div>
+                    <div class="historial-list" id="historial-list">
+                        <div style="color:#888;padding:1rem;text-align:center;">Cargando transacciones...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer igual que Landing -->
+    <footer>
+        <div class="footer-content" style="max-width:1200px;margin:0 auto;padding:2rem 1rem 1rem 1rem;">
+            <div class="footer-links" style="margin-bottom:1rem;">
+                <a href="Landing.html">Inicio</a> |
+                <a href="Landing.html#caracteristicas">Características</a> |
+                <a href="Landing.html#como-funciona">Cómo Funciona</a> |
+                <a href="Landing.html#contacto">Contacto</a>
+            </div>
+            <p>&copy; 2023 Fluxo. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <!-- Cargar Ethers.js -->
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+    <!-- Cargar Fluxo API -->
+    <script src="fluxo-api.js"></script>
+    
+    <script>
+        // Modal para crear pago
+        function showPaymentModal() {
+            const to = prompt('Dirección del destinatario:');
+            if (!to) return;
+            
+            const amount = prompt('Cantidad:');
+            if (!amount || isNaN(amount)) {
+                alert('Cantidad inválida');
+                return;
+            }
+            
+            const message = prompt('Mensaje (opcional):') || '';
+            
+            createPayment(to, amount, message);
+        }
+
+        // Crear pago
+        async function createPayment(to, amount, message) {
+            try {
+                if (!window.FluxoApp.wallet) {
+                    alert('Por favor, inicia sesión primero');
+                    window.location.href = 'Landing.html';
+                    return;
+                }
+
+                const result = await window.FluxoAPI.createPayment(to, amount, message);
+                alert('✅ Pago creado exitosamente!');
+                
+                // Actualizar transacciones
+                await window.FluxoAPI.getTransactions();
+                window.FluxoAPI.updateTransactionsUI(window.FluxoApp.transactions);
+            } catch (error) {
+                console.error('Error creando pago:', error);
+                alert('Error al crear pago: ' + error.message);
+            }
+        }
+
+        // Sincronizar con Hedera
+        async function syncHedera() {
+            try {
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = 'Sincronizando...';
+                button.disabled = true;
+
+                await window.FluxoAPI.syncHedera();
+                await window.FluxoAPI.getStatus();
+                window.FluxoAPI.updateBalanceUI();
+                
+                alert('✅ Sincronización completada!');
+                button.textContent = originalText;
+                button.disabled = false;
+            } catch (error) {
+                console.error('Error sincronizando:', error);
+                alert('Error al sincronizar: ' + error.message);
+                button.textContent = 'Sincronizar';
+                button.disabled = false;
+            }
+        }
+
+        // Botones de acción
+        document.addEventListener('DOMContentLoaded', () => {
+            const buttons = document.querySelectorAll('.pagos-btn');
+            buttons[0].addEventListener('click', () => showPaymentModal()); // Comprar
+            buttons[1].addEventListener('click', () => showPaymentModal()); // Enviar
+            buttons[2].addEventListener('click', () => {
+                // Recibir - mostrar dirección
+                if (window.FluxoApp.wallet) {
+                    alert('Tu dirección: ' + window.FluxoApp.wallet.address);
+                } else {
+                    alert('Por favor, inicia sesión primero');
+                }
+            });
+        });
+
+        // Inicializar aplicación
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Verificar si hay usuario logueado
+                await window.FluxoAPI.init();
+                
+                if (!window.FluxoApp.wallet) {
+                    // Si no hay wallet, redirigir a login
+                    alert('Por favor, inicia sesión primero');
+                    window.location.href = 'Landing.html';
+                    return;
+                }
+
+                // Actualizar UI
+                window.FluxoAPI.updateUserUI();
+                await window.FluxoAPI.getTransactions();
+                window.FluxoAPI.updateTransactionsUI(window.FluxoApp.transactions);
+                window.FluxoAPI.updateBalanceUI();
+                window.FluxoAPI.updateNetworkUI();
+
+                // Actualizar cada 30 segundos
+                setInterval(async () => {
+                    await window.FluxoAPI.getStatus();
+                    await window.FluxoAPI.getTransactions();
+                    window.FluxoAPI.updateTransactionsUI(window.FluxoApp.transactions);
+                    window.FluxoAPI.updateBalanceUI();
+                    window.FluxoAPI.updateNetworkUI();
+                }, 30000);
+            } catch (error) {
+                console.error('Error inicializando:', error);
+            }
+        });
+    </script>
+</body>
+</html>
